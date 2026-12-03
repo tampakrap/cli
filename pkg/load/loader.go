@@ -268,7 +268,8 @@ func WithoutPipelineInputs() LoaderOption {
 
 // WithoutRecursion stops the loader from searching the subdirectories of a
 // directory source: only the files directly in it are loaded. By default a
-// directory is searched recursively. It applies to NewExactCompositeLoader.
+// directory is searched recursively. It applies to NewExactCompositeLoader and
+// to the document loaders.
 func WithoutRecursion() LoaderOption {
 	return func(o *loaderOptions) { o.shallow = true }
 }
