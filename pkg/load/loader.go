@@ -236,31 +236,47 @@ func NewCompositeLoader(sources []string) (Loader, error) {
 	return newCompositeLoader(sources, NewLoader)
 }
 
-// ExactCompositeLoaderOption configures NewExactCompositeLoader.
-type ExactCompositeLoaderOption func(*exactCompositeLoaderOptions)
+// A LoaderOption changes how a loader reads its input. The same options can be
+// given to NewExactCompositeLoader, NewDocumentLoader and NewExactDocumentLoader.
+// An option does nothing for a loader it does not apply to; each option says
+// where it applies.
+type LoaderOption func(*loaderOptions)
 
-type exactCompositeLoaderOptions struct {
+// DocumentLoaderOption is a LoaderOption, under the name that the signatures of
+// the document loaders used before the options were shared. It is kept so that
+// code that refers to it still compiles.
+type DocumentLoaderOption = LoaderOption
+
+// ExactCompositeLoaderOption is a LoaderOption, under the name that the
+// signature of NewExactCompositeLoader used before the options were shared. It
+// is kept so that code that refers to it still compiles.
+type ExactCompositeLoaderOption = LoaderOption
+
+type loaderOptions struct {
+	stdin              io.Reader
 	skipPipelineInputs bool
 	shallow            bool
 }
 
 // WithoutPipelineInputs stops the loader from returning each Composition
-// pipeline step input as a manifest of its own. By default it returns them.
-func WithoutPipelineInputs() ExactCompositeLoaderOption {
-	return func(o *exactCompositeLoaderOptions) { o.skipPipelineInputs = true }
+// pipeline step input as a manifest of its own. By default it returns them. It
+// applies only to NewExactCompositeLoader: the document loaders return the
+// documents as they are, without decoding them.
+func WithoutPipelineInputs() LoaderOption {
+	return func(o *loaderOptions) { o.skipPipelineInputs = true }
 }
 
 // WithoutRecursion stops the loader from searching the subdirectories of a
 // directory source: only the files directly in it are loaded. By default a
-// directory is searched recursively.
-func WithoutRecursion() ExactCompositeLoaderOption {
-	return func(o *exactCompositeLoaderOptions) { o.shallow = true }
+// directory is searched recursively. It applies to NewExactCompositeLoader.
+func WithoutRecursion() LoaderOption {
+	return func(o *loaderOptions) { o.shallow = true }
 }
 
 // NewExactCompositeLoader is NewCompositeLoader, except each source is exactly
 // one path or "-": commas are part of the path, not separators.
 func NewExactCompositeLoader(sources []string, opts ...ExactCompositeLoaderOption) (Loader, error) {
-	o := &exactCompositeLoaderOptions{}
+	o := &loaderOptions{}
 	for _, fn := range opts {
 		fn(o)
 	}

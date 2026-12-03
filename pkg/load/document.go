@@ -51,17 +51,10 @@ type DocumentLoader interface {
 	Load() ([]Document, error)
 }
 
-// A DocumentLoaderOption configures a DocumentLoader.
-type DocumentLoaderOption func(*documentLoaderOptions)
-
-type documentLoaderOptions struct {
-	stdin io.Reader
-}
-
 // WithStdin sets the reader the source "-" reads from. The default is
-// os.Stdin.
-func WithStdin(r io.Reader) DocumentLoaderOption {
-	return func(o *documentLoaderOptions) { o.stdin = r }
+// os.Stdin. It applies only to the document loaders.
+func WithStdin(r io.Reader) LoaderOption {
+	return func(o *loaderOptions) { o.stdin = r }
 }
 
 // NewDocumentLoader returns a DocumentLoader for input. It accepts the same
@@ -77,7 +70,7 @@ func NewDocumentLoader(input string, opts ...DocumentLoaderOption) (DocumentLoad
 // one path or "-": commas are part of the path, not separators. A repeated "-"
 // is read once.
 func NewExactDocumentLoader(sources []string, opts ...DocumentLoaderOption) (DocumentLoader, error) {
-	o := &documentLoaderOptions{stdin: os.Stdin}
+	o := &loaderOptions{stdin: os.Stdin}
 	for _, fn := range opts {
 		fn(o)
 	}
